@@ -14,6 +14,29 @@ function hasMatchingApiKey(value, expectedValue) {
   return timingSafeEqual(hash(value), hash(expectedValue));
 }
 
+function authenticateApiKey(req, res, next, value, expectedValue) {
+  if (!hasMatchingApiKey(value, expectedValue)) return false;
+
+  const workspace = process.env.WORKSPACE_SLUG;
+
+  if (!workspace?.trim()) {
+    console.error("WORKSPACE_SLUG is not configured for MCP API-key authentication");
+    res.status(500).json({
+      success: false,
+      error: "Authentication is not configured",
+    });
+    return true;
+  }
+
+  req.user = {
+    email: "mcp-api-key",
+    role: "admin",
+    workspace,
+  };
+  next();
+  return true;
+}
+
 export function authenticateToken(req, res, next) {
   const authHeader = req.headers.authorization;
 
@@ -67,26 +90,31 @@ export function authenticateToken(req, res, next) {
 }
 
 export function authenticateMcpRequest(req, res, next) {
-  const apiKey = req.headers["x-mcp-api-key"];
   const configuredApiKey = process.env.MCP_API_KEY;
 
-  if (hasMatchingApiKey(apiKey, configuredApiKey)) {
-    const workspace = process.env.WORKSPACE_SLUG;
+  if (
+    authenticateApiKey(
+      req,
+      res,
+      next,
+      req.headers["x-mcp-api-key"],
+      configuredApiKey,
+    )
+  ) {
+    return;
+  }
 
-    if (!workspace?.trim()) {
-      console.error("WORKSPACE_SLUG is not configured for MCP API-key authentication");
-      return res.status(500).json({
-        success: false,
-        error: "Authentication is not configured",
-      });
-    }
+  const authorization = req.headers.authorization;
+  const bearerMatch =
+    typeof authorization === "string"
+      ? /^Bearer\s+([^\s]+)$/i.exec(authorization)
+      : null;
 
-    req.user = {
-      email: "mcp-api-key",
-      role: "admin",
-      workspace,
-    };
-    return next();
+  if (
+    bearerMatch &&
+    authenticateApiKey(req, res, next, bearerMatch[1], configuredApiKey)
+  ) {
+    return;
   }
 
   return authenticateToken(req, res, next);
