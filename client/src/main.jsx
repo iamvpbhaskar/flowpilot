@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
+import { LoaderCircle } from "lucide-react";
 
 import App from "./App.jsx";
 import { apiRequest, clearToken, getToken } from "./auth.js";
@@ -49,13 +50,31 @@ export function AppRouter() {
 
   function handleSignOut() {
     clearToken();
-    setAuth({ status: "unauthenticated", user: null });
+    setAuth({ status: "signing-out", user: null });
+  }
+
+  function finishSignOut(event) {
+    if (event.target === event.currentTarget) {
+      setAuth({ status: "unauthenticated", user: null });
+    }
   }
 
   return (
     <BrowserRouter>
-      {auth.status === "checking" ? (
-        <div className="auth-loading">Checking your session...</div>
+      {auth.status === "signing-out" ? (
+        <div
+          className="auth-loading auth-signing-out"
+          aria-busy="true"
+          onAnimationEnd={finishSignOut}
+        >
+          <LoaderCircle className="spin" size={18} />
+          <span>Signing out...</span>
+        </div>
+      ) : auth.status === "checking" ? (
+        <div className="auth-loading" aria-busy="true">
+          <LoaderCircle className="spin" size={18} />
+          <span>Checking your session...</span>
+        </div>
       ) : auth.status !== "authenticated" ? (
         <Routes>
           <Route path="/login" element={<Login onAuthenticated={handleAuthenticated} />} />

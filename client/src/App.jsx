@@ -66,15 +66,19 @@ function StatusBadge({ status }) {
   );
 }
 
-function StatCard({ label, value, icon: Icon, detail }) {
+function StatCard({ label, value, icon: Icon, detail, loading }) {
   return (
     <div className="stat-card">
       <div className="stat-top">
         <span>{label}</span>
         <Icon size={17} strokeWidth={1.8} />
       </div>
-      <div className="stat-value">{value}</div>
-      <div className="stat-detail">{detail}</div>
+      <div className="stat-value">
+        {loading ? <span className="skeleton-block skeleton-stat-value" /> : value}
+      </div>
+      <div className="stat-detail">
+        {loading ? <span className="skeleton-block skeleton-stat-detail" /> : detail}
+      </div>
     </div>
   );
 }
@@ -145,6 +149,45 @@ function WorkflowTable({ workflows, onSelect, selectedId }) {
   );
 }
 
+function WorkflowTableSkeleton() {
+  return (
+    <div className="table-scroll">
+      <table className="workflow-table workflow-table-skeleton" aria-label="Loading workflows">
+        <thead>
+          <tr>
+            <th>Workflow</th>
+            <th>Department</th>
+            <th>Approval steps</th>
+            <th>Status</th>
+            <th>Last updated</th>
+            <th aria-label="Open workflow" />
+          </tr>
+        </thead>
+        <tbody>
+          {[0, 1, 2, 3].map((row) => (
+            <tr key={row}>
+              <td>
+                <div className="workflow-name-cell">
+                  <span className="skeleton-block workflow-skeleton-icon" />
+                  <div className="workflow-skeleton-copy">
+                    <span className="skeleton-block workflow-skeleton-name" />
+                    <span className="skeleton-block workflow-skeleton-description" />
+                  </div>
+                </div>
+              </td>
+              <td><span className="skeleton-block workflow-skeleton-department" /></td>
+              <td><span className="skeleton-block workflow-skeleton-steps" /></td>
+              <td><span className="skeleton-block workflow-skeleton-status" /></td>
+              <td><span className="skeleton-block workflow-skeleton-date" /></td>
+              <td><span className="skeleton-block workflow-skeleton-chevron" /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 
 function WorkflowPanel({
   workflow,
@@ -156,7 +199,60 @@ function WorkflowPanel({
   onStatusChange,
   busy,
 }) {
-  if (!workflow) return null;
+  const [closing, setClosing] = useState(false);
+
+  function requestClose() {
+    setClosing(true);
+  }
+
+  function finishClose(event) {
+    if (closing && event.target === event.currentTarget) onClose();
+  }
+
+  if (!workflow) {
+    return (
+      <div
+        className={`drawer-backdrop ${closing ? "is-closing" : ""}`}
+        onMouseDown={requestClose}
+        onAnimationEnd={finishClose}
+      >
+        <aside
+          className={`workflow-drawer ${closing ? "is-closing" : ""}`}
+          aria-label="Loading workflow details"
+          aria-busy="true"
+          onMouseDown={(event) => event.stopPropagation()}
+        >
+          <div className="drawer-header">
+            <div className="drawer-skeleton-heading">
+              <span className="skeleton-block drawer-skeleton-eyebrow" />
+              <span className="skeleton-block drawer-skeleton-title" />
+            </div>
+            <button
+              type="button"
+              className="icon-button"
+              onClick={requestClose}
+              aria-label="Close workflow details"
+            >
+              <X size={19} />
+            </button>
+          </div>
+          <div className="drawer-content drawer-skeleton-content">
+            <span className="skeleton-block drawer-skeleton-status" />
+            <span className="skeleton-block drawer-skeleton-description" />
+            <div className="drawer-skeleton-grid">
+              {[0, 1, 2, 3].map((item) => (
+                <span className="skeleton-block" key={item} />
+              ))}
+            </div>
+            <span className="skeleton-block drawer-skeleton-section" />
+            {[0, 1, 2].map((item) => (
+              <span className="skeleton-block drawer-skeleton-step" key={item} />
+            ))}
+          </div>
+        </aside>
+      </div>
+    );
+  }
 
   const steps = [...(workflow.approval_steps || [])].sort(
     (a, b) => a.sequence - b.sequence
@@ -219,9 +315,13 @@ function WorkflowPanel({
   }
 
   return (
-    <div className="drawer-backdrop" onMouseDown={onClose}>
+    <div
+      className={`drawer-backdrop ${closing ? "is-closing" : ""}`}
+      onMouseDown={requestClose}
+      onAnimationEnd={finishClose}
+    >
       <aside
-        className="workflow-drawer"
+        className={`workflow-drawer ${closing ? "is-closing" : ""}`}
         onMouseDown={(event) => event.stopPropagation()}
       >
         <div className="drawer-header">
@@ -232,7 +332,7 @@ function WorkflowPanel({
 
           <button
             className="icon-button"
-            onClick={onClose}
+            onClick={requestClose}
             aria-label="Close"
           >
             <X size={19} />
@@ -340,9 +440,16 @@ function WorkflowPanel({
             </div>
 
             {eventsLoading ? (
-              <div className="activity-loading">
-                <LoaderCircle className="spin" size={18} />
-                <span>Loading activity...</span>
+              <div className="activity-skeleton-list" aria-label="Loading activity history">
+                {[0, 1, 2].map((item) => (
+                  <div className="activity-skeleton-row" key={item}>
+                    <span className="skeleton-block activity-skeleton-marker" />
+                    <div className="activity-skeleton-copy">
+                      <span className="skeleton-block activity-skeleton-title" />
+                      <span className="skeleton-block activity-skeleton-description" />
+                    </div>
+                  </div>
+                ))}
               </div>
             ) : eventsError ? (
               <p className="muted-note">{eventsError}</p>
@@ -426,6 +533,7 @@ function WorkflowPanel({
               disabled={busy}
               onClick={() => onStatusChange("draft")}
             >
+              {busy ? <LoaderCircle className="spin" size={16} /> : <Clock3 size={16} />}
               Return to draft
             </button>
           )}
@@ -437,7 +545,7 @@ function WorkflowPanel({
               disabled={busy}
               onClick={() => onStatusChange("archived")}
             >
-              <Archive size={17} />
+              {busy ? <LoaderCircle className="spin" size={17} /> : <Archive size={17} />}
             </button>
           )}
         </div>
@@ -449,6 +557,7 @@ function WorkflowPanel({
 
 
 function EditModal({ workflow, onClose, onSave, saving }) {
+  const [closing, setClosing] = useState(false);
   const [form, setForm] = useState({
     name: workflow.name || "",
     description: workflow.description || "",
@@ -468,6 +577,14 @@ function EditModal({ workflow, onClose, onSave, saving }) {
         conditions: step.conditions || {},
       }))
   );
+
+  function requestClose() {
+    setClosing(true);
+  }
+
+  function finishClose(event) {
+    if (closing && event.target === event.currentTarget) onClose();
+  }
 
   function updateField(event) {
     setForm((current) => ({
@@ -518,7 +635,7 @@ function EditModal({ workflow, onClose, onSave, saving }) {
     });
   }
 
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault();
 
     const invalidStep = approvalSteps.some(
@@ -537,7 +654,7 @@ function EditModal({ workflow, onClose, onSave, saving }) {
       return;
     }
 
-    onSave({
+    const saved = await onSave({
       ...form,
       approval_steps: approvalSteps.map((step, index) => ({
         ...step,
@@ -547,12 +664,18 @@ function EditModal({ workflow, onClose, onSave, saving }) {
           step.max_amount === "" ? null : Number(step.max_amount),
       })),
     });
+
+    if (saved) requestClose();
   }
 
   return (
-    <div className="modal-backdrop" onMouseDown={onClose}>
+    <div
+      className={`modal-backdrop ${closing ? "is-closing" : ""}`}
+      onMouseDown={requestClose}
+      onAnimationEnd={finishClose}
+    >
       <form
-        className="edit-modal edit-modal-wide"
+        className={`edit-modal edit-modal-wide ${closing ? "is-closing" : ""}`}
         onSubmit={submit}
         onMouseDown={(event) => event.stopPropagation()}
       >
@@ -565,7 +688,7 @@ function EditModal({ workflow, onClose, onSave, saving }) {
           <button
             type="button"
             className="icon-button"
-            onClick={onClose}
+            onClick={requestClose}
           >
             <X size={19} />
           </button>
@@ -751,7 +874,7 @@ function EditModal({ workflow, onClose, onSave, saving }) {
           <button
             type="button"
             className="button button-secondary"
-            onClick={onClose}
+            onClick={requestClose}
           >
             Cancel
           </button>
@@ -949,16 +1072,17 @@ await loadWorkflows(true);
       });
 
       setSelectedWorkflow(data.workflow);
-setEditing(false);
 
 await loadActivityEvents(selectedWorkflow.id);
 
 setNotice("Workflow details saved.");
 
 await loadWorkflows(true);
+  return true;
 
     } catch (err) {
       setError(err.message);
+  return false;
     } finally {
       setBusy(false);
     }
@@ -1159,7 +1283,7 @@ await loadWorkflows(true);
           </div>
         </header>
 
-        <div className="page-content">
+        <div className="page-content" key={location.pathname}>
           {isDashboardPage ? (
             <>
           <section className="page-heading">
@@ -1200,24 +1324,28 @@ await loadWorkflows(true);
               value={loading ? "—" : counts.total}
               icon={Workflow}
               detail="Across this workspace"
+              loading={loading}
             />
             <StatCard
               label="Active"
               value={loading ? "—" : counts.active}
               icon={CheckCircle2}
               detail="Currently in use"
+              loading={loading}
             />
             <StatCard
               label="Drafts"
               value={loading ? "—" : counts.draft}
               icon={Clock3}
               detail="Awaiting activation"
+              loading={loading}
             />
             <StatCard
               label="Archived"
               value={loading ? "—" : counts.archived}
               icon={Archive}
               detail="No longer in use"
+              loading={loading}
             />
           </section>
 
@@ -1278,10 +1406,7 @@ await loadWorkflows(true);
 
             <div className="table-container">
               {loading ? (
-                <div className="loading-state">
-                  <LoaderCircle className="spin" size={23} />
-                  <span>Loading workflows...</span>
-                </div>
+                <WorkflowTableSkeleton />
               ) : (
                 <WorkflowTable
                   workflows={filteredWorkflows}
@@ -1313,8 +1438,9 @@ await loadWorkflows(true);
         </div>
       </main>
 
-      {selectedWorkflow && (
+        {(selectedWorkflow || selectedId) && (
       <WorkflowPanel
+      key={selectedId}
   workflow={selectedWorkflow}
   events={activityEvents}
   eventsLoading={activityLoading}

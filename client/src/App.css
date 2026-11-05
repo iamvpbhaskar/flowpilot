@@ -1,5 +1,15 @@
 
 .app-shell {
+  --accent-forest: #32634c;
+  --accent-forest-soft: #edf4ef;
+  --accent-blue: #496f9a;
+  --accent-blue-soft: #eef3f8;
+  --accent-teal: #347e76;
+  --accent-teal-soft: #edf6f5;
+  --accent-amber: #9a6b24;
+  --accent-amber-soft: #faf4e9;
+  --accent-violet: #766895;
+  --accent-violet-soft: #f3f0f7;
   display: flex;
   min-height: 100vh;
   color: var(--text);
@@ -140,6 +150,30 @@
   color: var(--green);
   background: #edf3ee;
   font-weight: 600;
+}
+
+.nav-item[title="Overview"] svg {
+  color: var(--accent-forest);
+}
+
+.nav-item[title="Workflows"] svg {
+  color: var(--accent-blue);
+}
+
+.nav-item[title="Active workflows"] svg {
+  color: var(--accent-teal);
+}
+
+.nav-item[title="Archived"] svg {
+  color: var(--accent-amber);
+}
+
+.nav-item[title="Settings"] svg {
+  color: var(--accent-violet);
+}
+
+.nav-item[title="Help & Support"] svg {
+  color: var(--accent-teal);
 }
 
 .nav-count {
@@ -389,7 +423,27 @@
 }
 
 .stat-top svg {
-  color: #849288;
+  width: 24px;
+  height: 24px;
+  padding: 3.5px;
+  border-radius: 7px;
+  color: var(--accent-forest);
+  background: var(--accent-forest-soft);
+}
+
+.stats-grid .stat-card:nth-child(2) .stat-top svg {
+  color: var(--accent-teal);
+  background: var(--accent-teal-soft);
+}
+
+.stats-grid .stat-card:nth-child(3) .stat-top svg {
+  color: var(--accent-amber);
+  background: var(--accent-amber-soft);
+}
+
+.stats-grid .stat-card:nth-child(4) .stat-top svg {
+  color: var(--accent-violet);
+  background: var(--accent-violet-soft);
 }
 
 .stat-value {
@@ -592,9 +646,9 @@
   width: 34px;
   height: 34px;
   flex: 0 0 34px;
-  color: #52715d;
-  background: #f0f5f0;
-  border: 1px solid #e4ece4;
+  color: var(--accent-blue);
+  background: var(--accent-blue-soft);
+  border: 1px solid #dfe7f1;
   border-radius: 7px;
 }
 
@@ -652,18 +706,18 @@
 }
 
 .status-active {
-  color: #34744c;
-  background: #edf6ef;
+  color: var(--accent-forest);
+  background: var(--accent-forest-soft);
 }
 
 .status-draft {
-  color: #94651c;
-  background: #fbf5e9;
+  color: var(--accent-amber);
+  background: var(--accent-amber-soft);
 }
 
 .status-archived {
-  color: #727a73;
-  background: #f0f2f0;
+  color: var(--accent-violet);
+  background: var(--accent-violet-soft);
 }
 
 .row-chevron {
@@ -785,12 +839,6 @@
   height: 100%;
   background: #fff;
   box-shadow: -12px 0 35px rgba(24, 40, 29, 0.08);
-  animation: drawer-in 0.2s ease-out;
-}
-
-@keyframes drawer-in {
-  from { transform: translateX(18px); opacity: 0.7; }
-  to { transform: translateX(0); opacity: 1; }
 }
 
 .drawer-header {
@@ -1618,11 +1666,35 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid #e5ebe6;
+  border: 1px solid #dbece9;
   border-radius: 50%;
-  background: #fff;
-  color: #64786b;
+  background: var(--accent-teal-soft);
+  color: var(--accent-teal);
   z-index: 1;
+}
+
+.activity-item:nth-child(5n + 1) .activity-marker {
+  border-color: #dfe9e1;
+  color: var(--accent-forest);
+  background: var(--accent-forest-soft);
+}
+
+.activity-item:nth-child(5n + 2) .activity-marker {
+  border-color: #dfe7f1;
+  color: var(--accent-blue);
+  background: var(--accent-blue-soft);
+}
+
+.activity-item:nth-child(5n + 4) .activity-marker {
+  border-color: #efe3cd;
+  color: var(--accent-amber);
+  background: var(--accent-amber-soft);
+}
+
+.activity-item:nth-child(5n) .activity-marker {
+  border-color: #e7e1ef;
+  color: var(--accent-violet);
+  background: var(--accent-violet-soft);
 }
 
 .activity-item-content {
@@ -2532,5 +2604,319 @@
     position: sticky;
     top: 0;
     z-index: 10;
+  }
+}
+
+/* Lightweight interaction and loading states */
+button,
+.nav-item,
+.user-profile,
+.profile-menu-trigger {
+  transition:
+    color 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px) scale(0.99);
+}
+
+button:focus-visible,
+.nav-item:focus-visible {
+  outline: 3px solid rgba(36, 75, 61, 0.18);
+  outline-offset: 2px;
+}
+
+.nav-item svg {
+  transition: transform 180ms ease;
+}
+
+.nav-item.nav-active svg {
+  transform: scale(1.05);
+}
+
+.page-content {
+  animation: page-enter 200ms ease-out both;
+}
+
+.alert {
+  animation: toast-enter 180ms ease-out both;
+}
+
+.login-card {
+  animation: login-enter 220ms ease-out both;
+}
+
+.login-form {
+  animation: login-enter 220ms ease-out 35ms both;
+}
+
+.login-error {
+  animation: toast-enter 180ms ease-out both;
+}
+
+.auth-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.auth-signing-out {
+  animation: auth-exit 180ms ease-in both;
+}
+
+.drawer-backdrop,
+.modal-backdrop {
+  animation: backdrop-enter 160ms ease-out both;
+}
+
+.drawer-backdrop.is-closing,
+.modal-backdrop.is-closing {
+  animation: backdrop-exit 150ms ease-in both;
+}
+
+.workflow-drawer {
+  will-change: transform, opacity;
+  animation: drawer-enter 170ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.workflow-drawer.is-closing {
+  animation: drawer-exit 150ms ease-in both;
+}
+
+.edit-modal {
+  will-change: transform, opacity;
+  animation: modal-enter 170ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.edit-modal.is-closing {
+  animation: modal-exit 150ms ease-in both;
+}
+
+.skeleton-block {
+  display: block;
+  border-radius: 5px;
+  background: #e9eeea;
+  animation: skeleton-pulse 1.4s ease-in-out infinite alternate;
+}
+
+.skeleton-stat-value {
+  width: 58px;
+  height: 23px;
+}
+
+.skeleton-stat-detail {
+  width: 102px;
+  height: 8px;
+}
+
+.workflow-table-skeleton tbody tr {
+  pointer-events: none;
+}
+
+.workflow-skeleton-icon {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 7px;
+}
+
+.workflow-skeleton-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.workflow-skeleton-name {
+  width: 132px;
+  height: 9px;
+}
+
+.workflow-skeleton-description {
+  width: 94px;
+  height: 7px;
+}
+
+.workflow-skeleton-department {
+  width: 62px;
+  height: 8px;
+}
+
+.workflow-skeleton-steps {
+  width: 43px;
+  height: 8px;
+}
+
+.workflow-skeleton-status {
+  width: 52px;
+  height: 19px;
+  border-radius: 10px;
+}
+
+.workflow-skeleton-date {
+  width: 67px;
+  height: 8px;
+}
+
+.workflow-skeleton-chevron {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+}
+
+.drawer-skeleton-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.drawer-skeleton-eyebrow {
+  width: 96px;
+  height: 8px;
+}
+
+.drawer-skeleton-title {
+  width: 190px;
+  height: 18px;
+}
+
+.drawer-skeleton-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.drawer-skeleton-status {
+  width: 80px;
+  height: 20px;
+  border-radius: 10px;
+}
+
+.drawer-skeleton-description {
+  width: 78%;
+  height: 10px;
+}
+
+.drawer-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.drawer-skeleton-grid .skeleton-block {
+  height: 40px;
+}
+
+.drawer-skeleton-section {
+  width: 145px;
+  height: 13px;
+  margin-top: 6px;
+}
+
+.drawer-skeleton-step {
+  width: 100%;
+  height: 48px;
+}
+
+.activity-skeleton-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.activity-skeleton-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.activity-skeleton-marker {
+  width: 31px;
+  height: 31px;
+  flex: 0 0 31px;
+  border-radius: 50%;
+}
+
+.activity-skeleton-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 3px;
+}
+
+.activity-skeleton-title {
+  width: 56%;
+  height: 9px;
+}
+
+.activity-skeleton-description {
+  width: 82%;
+  height: 8px;
+}
+
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes toast-enter {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes login-enter {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes auth-exit {
+  to { opacity: 0; }
+}
+
+@keyframes backdrop-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes backdrop-exit {
+  to { opacity: 0; }
+}
+
+@keyframes drawer-enter {
+  from { opacity: 0.65; transform: translateX(14px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes drawer-exit {
+  to { opacity: 0; transform: translateX(12px); }
+}
+
+@keyframes modal-enter {
+  from { opacity: 0; transform: translateY(7px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes modal-exit {
+  to { opacity: 0; transform: translateY(5px) scale(0.99); }
+}
+
+@keyframes skeleton-pulse {
+  from { opacity: 0.58; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
   }
 }

@@ -43,7 +43,7 @@ export default function Login({ onAuthenticated }) {
           <p>Sign in to manage your approval workflows.</p>
         </div>
 
-        <form className="login-form" onSubmit={handleSubmit}>
+        <form className="login-form" onSubmit={handleSubmit} aria-busy={submitting}>
           <label className="form-field">
             Email address
             <input
