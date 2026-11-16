@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { LoaderCircle, Workflow } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { apiRequest, TOKEN_KEY } from "../auth.js";
 
 export default function Login({ onAuthenticated }) {
+  const location = useLocation();
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -22,6 +25,11 @@ export default function Login({ onAuthenticated }) {
 
       sessionStorage.setItem(TOKEN_KEY, data.token);
       onAuthenticated(data.user);
+      const destination = location.state?.from;
+      const redirectTo = destination?.pathname && destination.pathname !== "/login"
+        ? `${destination.pathname}${destination.search || ""}${destination.hash || ""}`
+        : "/workflows";
+      navigate(redirectTo, { replace: true });
     } catch (requestError) {
       setError(requestError.message || "Unable to sign in. Please try again.");
     } finally {

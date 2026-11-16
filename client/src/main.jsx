@@ -1,14 +1,25 @@
 
 import React, { useEffect, useState } from "react";
 import ReactDOM from "react-dom/client";
-import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Navigate, Routes, Route, useLocation } from "react-router-dom";
 import { LoaderCircle } from "lucide-react";
 
 import App from "./App.jsx";
 import { apiRequest, clearToken, getToken } from "./auth.js";
+import Landing from "./pages/Landing.jsx";
 import Login from "./pages/Login.jsx";
 
 import "./index.css";
+
+function ProtectedApp({ authenticated, onSignOut }) {
+  const location = useLocation();
+
+  if (!authenticated) {
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  }
+
+  return <App onSignOut={onSignOut} />;
+}
 
 export function AppRouter() {
   const [auth, setAuth] = useState({ status: "checking", user: null });
@@ -75,19 +86,31 @@ export function AppRouter() {
           <LoaderCircle className="spin" size={18} />
           <span>Checking your session...</span>
         </div>
-      ) : auth.status !== "authenticated" ? (
-        <Routes>
-          <Route path="/login" element={<Login onAuthenticated={handleAuthenticated} />} />
-          <Route path="*" element={<Navigate to="/login" replace />} />
-        </Routes>
       ) : (
         <Routes>
-          <Route path="/" element={<App onSignOut={handleSignOut} />} />
-          <Route path="/workflows" element={<App onSignOut={handleSignOut} />} />
-          <Route path="/active-workflows" element={<App onSignOut={handleSignOut} />} />
-          <Route path="/archived" element={<App onSignOut={handleSignOut} />} />
-          <Route path="/support" element={<App onSignOut={handleSignOut} />} />
-          <Route path="/settings" element={<App onSignOut={handleSignOut} />} />
+          <Route path="/" element={<Landing authenticated={auth.status === "authenticated"} />} />
+          <Route
+            path="/login"
+            element={
+              auth.status === "authenticated" ? (
+                <Navigate to="/workflows" replace />
+              ) : (
+                <Login onAuthenticated={handleAuthenticated} />
+              )
+            }
+          />
+          {["/workflows", "/active-workflows", "/archived", "/support", "/settings"].map((path) => (
+            <Route
+              key={path}
+              path={path}
+              element={(
+                <ProtectedApp
+                  authenticated={auth.status === "authenticated"}
+                  onSignOut={handleSignOut}
+                />
+              )}
+            />
+          ))}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       )}
