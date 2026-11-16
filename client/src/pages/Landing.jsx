@@ -186,6 +186,9 @@ function McpShowcase() {
               target="_blank"
               rel="noopener noreferrer"
             >
+              <span className="claude-3d-mark" aria-hidden="true">
+                <Sparkles size={15} strokeWidth={2.2} />
+              </span>
               Connect with Claude
               <ExternalLink size={15} />
             </a>
