@@ -1,14 +1,26 @@
+import { Fragment, useState } from "react";
 import {
   Activity,
   ArrowRight,
+  Bot,
+  Check,
   CheckCircle2,
+  Copy,
+  Database,
+  ExternalLink,
   FileCheck2,
   GitBranch,
   Layers3,
+  Network,
+  Sparkles,
   Workflow,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import "./Landing.css";
+
+const MCP_ENDPOINT = "https://flowpilot-api-rf0e.onrender.com/mcp";
+const CLAUDE_CONNECTOR_URL = "https://claude.ai/customize/connectors";
+const CLAUDE_SETUP_GUIDE = "https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp";
 
 const features = [
   {
@@ -29,12 +41,32 @@ const features = [
     description: "See status, changes and activity without chasing updates.",
     tone: "amber",
   },
+  {
+    icon: Sparkles,
+    title: "AI & MCP Integration",
+    description: "Connect Claude through MCP to create and manage workflows with natural language.",
+    tone: "violet",
+  },
 ];
 
 const steps = [
   "Create a workflow.",
   "Configure approval steps.",
   "Manage and track approvals.",
+];
+
+const integrationLayers = [
+  { icon: Sparkles, eyebrow: "AI ASSISTANT", title: "Claude AI", tone: "violet" },
+  { icon: Network, eyebrow: "COMMUNICATION", title: "MCP Server", tone: "mint" },
+  { icon: Workflow, eyebrow: "APPLICATION", title: "FlowPilot API", tone: "forest" },
+  { icon: Database, eyebrow: "DATA LAYER", title: "Supabase / PostgreSQL", tone: "blue" },
+];
+
+const workflowStages = [
+  { label: "AI Request", tone: "violet" },
+  { label: "MCP Connection", tone: "mint" },
+  { label: "Workflow Operation", tone: "forest" },
+  { label: "Approval Workflow", tone: "lime" },
 ];
 
 function ProductPreview() {
@@ -89,6 +121,161 @@ function ProductPreview() {
   );
 }
 
+function McpShowcase() {
+  const [copyStatus, setCopyStatus] = useState("idle");
+
+  async function copyEndpoint() {
+    try {
+      await navigator.clipboard.writeText(MCP_ENDPOINT);
+      setCopyStatus("copied");
+    } catch {
+      setCopyStatus("failed");
+    }
+  }
+
+  return (
+    <section className="landing-mcp" aria-labelledby="landing-mcp-title">
+      <div className="landing-mcp-heading">
+        <span className="landing-section-kicker">AI-POWERED WORKFLOW AUTOMATION</span>
+        <h2 id="landing-mcp-title">Bring AI into your approval workflows.</h2>
+        <p>
+          Connect Claude with FlowPilot through MCP and manage workflows using
+          natural language. Bridge AI assistants with your workflow infrastructure.
+        </p>
+      </div>
+
+      <section className="mcp-connection-card" aria-labelledby="mcp-connect-title">
+        <div className="mcp-connection-card-top">
+          <div className="mcp-connection-copy">
+            <span className="mcp-connection-kicker">HOSTED MCP CONNECTION</span>
+            <h3 id="mcp-connect-title">Connect your FlowPilot workspace</h3>
+            <p>Bring your approval workflows into Claude using our hosted MCP integration.</p>
+          </div>
+
+          <div className="mcp-connection-illustration" aria-label="FlowPilot connects to Claude through MCP">
+            <div className="mcp-connect-brand mcp-connect-flowpilot">
+              <span className="mcp-connect-icon"><Workflow size={19} /></span>
+              <span>FlowPilot</span>
+            </div>
+            <span className="mcp-connect-link" aria-hidden="true"><i /></span>
+            <div className="mcp-connect-brand mcp-connect-server">
+              <span className="mcp-connect-icon"><Network size={18} /></span>
+              <span>MCP</span>
+            </div>
+            <span className="mcp-connect-link" aria-hidden="true"><i /></span>
+            <div className="mcp-connect-brand mcp-connect-claude">
+              <span className="mcp-connect-icon"><Sparkles size={18} /></span>
+              <span>Claude</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="mcp-connection-actions">
+          <div className="mcp-endpoint-field">
+            <span className="mcp-endpoint-label">HOSTED SERVER URL</span>
+            <code>{MCP_ENDPOINT}</code>
+          </div>
+          <div className="mcp-connection-controls">
+            <button className="mcp-copy-button" type="button" onClick={copyEndpoint}>
+              {copyStatus === "copied" ? <Check size={15} /> : <Copy size={15} />}
+              {copyStatus === "copied" ? "Copied" : "Copy MCP URL"}
+            </button>
+            <a
+              className="mcp-connect-button"
+              href={CLAUDE_CONNECTOR_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Connect with Claude
+              <ExternalLink size={15} />
+            </a>
+          </div>
+        </div>
+
+        <div className="mcp-connection-footnote">
+          <span aria-live="polite">
+            {copyStatus === "failed"
+              ? "Copy unavailable. Select the URL to copy it manually."
+              : "Opens Claude in a new tab. Add the URL in custom connectors to complete setup."}
+          </span>
+          <a href={CLAUDE_SETUP_GUIDE} target="_blank" rel="noopener noreferrer">
+            Setup guide <ArrowRight size={13} />
+          </a>
+        </div>
+      </section>
+
+      <div className="landing-mcp-showcase">
+        <section className="mcp-architecture" aria-label="MCP integration architecture">
+          <div className="mcp-panel-heading">
+            <div>
+              <span className="mcp-panel-kicker">CONNECTED SYSTEMS</span>
+              <h3>One clear path from prompt to process</h3>
+            </div>
+            <span className="mcp-connected"><i /> CONNECTED</span>
+          </div>
+
+          <div className="mcp-integration-flow">
+            {integrationLayers.map(({ icon: Icon, eyebrow, title, tone }, index) => (
+              <Fragment key={title}>
+                <article className={`mcp-layer tone-${tone}`}>
+                  <span className="mcp-layer-icon"><Icon size={19} strokeWidth={1.8} /></span>
+                  <span className="mcp-layer-eyebrow">{eyebrow}</span>
+                  <strong>{title}</strong>
+                </article>
+                {index < integrationLayers.length - 1 && (
+                  <span className="mcp-connector" aria-hidden="true"><i /></span>
+                )}
+              </Fragment>
+            ))}
+          </div>
+
+          <div className="mcp-architecture-caption">
+            <span><Bot size={14} /> AI assistant</span>
+            <span><Network size={14} /> Communication layer</span>
+            <span><Layers3 size={14} /> Application layer</span>
+            <span><Database size={14} /> Data layer</span>
+          </div>
+        </section>
+
+        <section className="mcp-conversation" aria-label="Claude workflow conversation preview">
+          <div className="mcp-chat-header">
+            <span className="mcp-chat-avatar"><Sparkles size={17} /></span>
+            <span className="mcp-chat-identity">
+              <strong>Claude</strong>
+              <small>Connected to FlowPilot</small>
+            </span>
+            <span className="mcp-chat-live"><i /> MCP ACTIVE</span>
+          </div>
+
+          <div className="mcp-messages">
+            <div className="mcp-message mcp-message-user">
+              <span className="mcp-message-label">YOU</span>
+              <p>“Create an approval workflow for marketing expenses.”</p>
+            </div>
+            <div className="mcp-message mcp-message-claude">
+              <span className="mcp-message-label"><Sparkles size={12} /> CLAUDE</span>
+              <p>Let’s configure your approval workflow in FlowPilot.</p>
+            </div>
+          </div>
+
+          <div className="mcp-progress-heading">
+            <span>FROM REQUEST TO WORKFLOW</span>
+            <span>4 steps</span>
+          </div>
+          <ol className="mcp-workflow-progress">
+            {workflowStages.map(({ label, tone }, index) => (
+              <li className={`mcp-progress-step tone-${tone}`} key={label}>
+                <span className="mcp-progress-dot">{index + 1}</span>
+                <span>{label}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
+    </section>
+  );
+}
+
 export default function Landing({ authenticated = false }) {
   const primaryHref = authenticated ? "/workflows" : "/login";
 
@@ -137,6 +324,8 @@ export default function Landing({ authenticated = false }) {
           <ProductPreview />
         </div>
       </section>
+
+      <McpShowcase />
 
       <section className="landing-features" id="features">
         <div className="landing-section-heading">
